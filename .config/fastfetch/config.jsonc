@@ -1,0 +1,137 @@
+// Perfil horizontal de Fastfetch 2.72.0 para Ghostty.
+// Instalación desde la raíz del repositorio, con el destino libre:
+//   mkdir -p ~/.config
+//   ln -srT .config/fastfetch ~/.config/fastfetch
+// Si ya existe el destino, respaldalo primero (también si es un enlace roto):
+//   mv -T ~/.config/fastfetch ~/.config/fastfetch.bak-"$(date +%Y%m%d-%H%M%S)"
+// Si ya apunta aquí, podés editar directamente este archivo. Comprobalo con:
+//   readlink -e ~/.config/fastfetch/config.jsonc
+// Ejecutá fastfetch para ver el perfil. Para probar cambios y ver diagnósticos:
+//   fastfetch -c ~/.config/fastfetch/config.jsonc --show-errors
+// Un error de sintaxis suele indicar una coma o comilla faltante cerca de la línea indicada.
+// Guía de configuración: https://github.com/fastfetch-cli/fastfetch/wiki/Configuration
+{
+  // El esquema fija las opciones que el editor debe sugerir para esta versión.
+  "$schema": "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/2.72.0/doc/json_schema.json",
+
+  // 01. Logo y recursos
+  "logo": {
+    // Ghostty abre el PNG local y lo escala mediante el protocolo gráfico Kitty.
+    // Compatibilidad: https://ghostty.org/docs/features
+    // Otros protocolos: https://github.com/fastfetch-cli/fastfetch/wiki/Logo-options
+    // En Ghostty 1.1.3, kitty-direct necesita ambas dimensiones para reservar el espacio correcto.
+    // Las tuberías y NO_COLOR pueden activar el modo de texto. Probá en Ghostty con fastfetch --pipe false.
+    // En una terminal de texto podés ejecutar fastfetch --logo-type none.
+    "type": "kitty-direct",
+    // Elegí la imagen desde su directorio: cd ~/.config/fastfetch/assets
+    // Cuerpo completo: ln -sfnT gundam-deathscythe-hell-fullbody.png activo.png
+    // Busto: ln -sfnT gundam-deathscythe-hell.png activo.png
+    // Para usar otro PNG, guardalo en assets y apuntá activo.png a su nombre.
+    // Si el logo falta, readlink -e ~/.config/fastfetch/assets/activo.png debe mostrar el PNG elegido.
+    // Ghostty lee el PNG con su alfa y sus colores originales, independientes del tema ANSI.
+    "source": "~/.config/fastfetch/assets/activo.png",
+    "position": "left",
+    // PNG de 1122 × 1402 px, celda de referencia de 10 × 22 px y panel de 23 filas.
+    // Para el busto de 1312 × 1199 px, usá unas 55 columnas a la misma altura.
+    // Columnas ≈ filas × anchoPNG / altoPNG × altoCelda / anchoCelda.
+    // Para adaptar ambas dimensiones a otra fuente, imagen o ventana, ejecutá ~/.config/fastfetch/ajustar.
+    "width": 40,
+    "height": 23,
+    "padding": {
+      "top": 0,   // Filas antes de la imagen. Aumentá este valor para bajarla.
+      "left": 0,  // Columnas libres antes del logo.
+      "right": 2  // Columnas libres entre el ala derecha y el texto.
+    }
+  },
+
+  // 02. Presentación y espaciado
+  "display": {
+    "separator": " ", // Espacio después de cada etiqueta.
+    "key": { "width": 14 }, // Columna inicial común de los valores dentro del panel de texto.
+    "brightColor": false, // Desactiva el realce de las etiquetas y del título.
+
+    // 03. Gestión dinámica de colores ANSI
+    // Ghostty resuelve cada nombre ANSI con su tema activo. Un RGB fijo conservaría el mismo tono.
+    // light_black selecciona el negro brillante. Si tiene poco contraste, usá default para keys.
+    // Los valores heredan el foreground. Para futuros estados: green (correcto), yellow (aviso), red (alerta).
+    "color": { "keys": "light_black", "output": "default" }
+  },
+
+  "modules": [
+    // 04. Encabezado
+    // Fastfetch ejecuta modules de arriba hacia abajo. Para mover una fila, mové su objeto completo;
+    // para quitarla, eliminá esa entrada. Separá con comas las entradas contiguas.
+    // key cambia la etiqueta; format combina texto con los campos que ofrece el módulo.
+    // Consultá sus nombres con fastfetch --help cpu-format (reemplazá cpu por el módulo).
+    { "type": "title", "format": "{user-name}{#yellow}@{#}{host-name}" },
+    "break", // Fila vacía. Agregá o quitá entradas break para ajustar el espaciado.
+
+    // 05. System
+    // custom dibuja el marco. Cada cabecera mide 32 celdas incluyendo ╭─ o ├─.
+    // Si alargás el nombre, quitá el mismo número de ─. Conservá │ y dos espacios delante de cada key.
+    // {#yellow} selecciona el amarillo del tema y {#} restaura el estilo. Las filas de enlace usan el color de keys.
+    { "type": "custom", "format": "{#yellow}╭─ SYSTEM ──────────────────────{#}" },
+    { "type": "os", "key": "│  OS" }, // Formato nativo con nombre de distribución y arquitectura.
+    { "type": "kernel", "key": "│  Kernel", "format": "{sysname} {release}" }, // Nombre y versión en ejecución.
+    { "type": "packages", "key": "│  Packages" }, // Recuentos por gestor detectado. Usá format: "{all}" para el total.
+    { "type": "uptime", "key": "│  Uptime" }, // Duración desde el arranque, con unidades automáticas.
+    { "type": "custom", "format": "{#keys}│{#}" },
+
+    // 06. Hardware
+    { "type": "custom", "format": "{#yellow}├─ HARDWARE ────────────────────{#}" },
+    { "type": "cpu", "key": "│  CPU", "format": "{name}" }, // Modelo del procesador.
+    { "type": "gpu", "key": "│  GPU", "format": "{name}" }, // Una fila por tarjeta detectada.
+    { "type": "memory", "key": "│  RAM", "format": "{used} / {total}" }, // Memoria usada y capacidad.
+    { "type": "disk", "key": "│  Disk", "folders": "/", "format": "{size-used} / {size-total}" }, // Uso y capacidad del montaje indicado.
+    { "type": "custom", "format": "{#keys}│{#}" },
+
+    // Para cambiar la fila de RAM, por ejemplo, usá key "│  Memoria" y format "{used} de {total}".
+
+    // 07. Environment
+    { "type": "custom", "format": "{#yellow}├─ ENVIRONMENT ─────────────────{#}" },
+    { "type": "wm", "key": "│  WM" }, // Gestor de ventanas y protocolo de la sesión.
+    { "type": "shell", "key": "│  Shell" }, // Intérprete detectado y versión.
+    { "type": "terminal", "key": "│  Terminal" }, // Emulador detectado y versión.
+    // Resolución activa por pantalla. El bloque {?refresh-rate}…{?} añade los Hz si están disponibles.
+    { "type": "display", "key": "│  Display", "format": "{width}×{height}{?refresh-rate} @ {refresh-rate} Hz{?}" },
+
+    // Insertá las secciones nuevas antes del cierre para mantener una sola línea vertical.
+    { "type": "custom", "format": "{#yellow}╰───────────────────────────────{#}" },
+
+    // 08. Paleta ANSI de la terminal
+    // block usa bloques █ contiguos. width es el ancho de cada muestra (1 a 9).
+    // range selecciona los índices inclusivos. brightness default muestra normales y brillantes.
+    // paddingLeft desplaza ambas filas. block ocupa una fila por grupo de ocho.
+    // Para una sola fila, elegí brightness "normal" o "light". Probá symbol "square" para cambiar el glifo.
+    "break",
+    { "type": "colors", "symbol": "block", "block": { "width": 4, "range": [0, 15] },
+      "brightness": "default", "paddingLeft": 3 }
+
+    // 09. Módulos opcionales
+    // Copiá las entradas deseadas antes del cierre ╰─. Quitá // y conservá las comas.
+    // { "type": "custom", "format": "{#keys}│{#}" },
+    // { "type": "custom", "format": "{#yellow}├─ RESOURCES ───────────────────{#}" },
+    // Uso medio de CPU. Para una barra, percent.type habilita el cálculo y avg-bar la coloca en la fila.
+    // { "type": "cpuusage", "key": "│  CPU use", "percent": { "type": 3 }, "format": "{avg-bar} {avg}" },
+    // Sensores térmicos del procesador y métricas expuestas por el controlador gráfico.
+    // { "type": "cpu", "key": "│  CPU temp", "temp": true, "format": "{temperature}" },
+    // { "type": "gpu", "key": "│  GPU temp", "temp": true, "driverSpecific": true, "format": "{temperature}" },
+    // { "type": "gpu", "key": "│  GPU use", "driverSpecific": true, "format": "{core-usage-num}" },
+    // { "type": "gpu", "key": "│  VRAM", "driverSpecific": true, "format": "{dedicated-used} / {dedicated-total}" },
+    // Intercambio y placa madre. La identificación de la placa depende de los datos del firmware.
+    // { "type": "swap", "key": "│  Swap" },
+    // { "type": "board", "key": "│  Board" },
+    // { "type": "battery", "key": "│  Battery" },
+    // Red local y caudal por segundo. netio necesita tomar dos muestras para calcular la velocidad.
+    // { "type": "localip", "key": "│  LAN" },
+    // { "type": "netio", "key": "│  Network", "format": "↓ {rx-size}  ↑ {tx-size}" },
+    // Apariencia detectada en la sesión gráfica.
+    // { "type": "terminalfont", "key": "│  Font" },
+    // { "type": "icons", "key": "│  Icons" },
+    // Probá con --show-errors si falta un módulo. La batería, los sensores y la VRAM dedicada
+    // dependen del equipo. Una métrica vacía indica que conviene omitir esa fila en esta máquina.
+    // Para diagnosticar un módulo aislado: fastfetch -c none -l none -s gpu --show-errors
+    // Si los bordes aparecen cortados, usá una fuente monoespaciada con glifos de dibujo de cajas.
+    // Guía de formatos: https://github.com/fastfetch-cli/fastfetch/wiki/Format-String-Guide
+  ]
+}

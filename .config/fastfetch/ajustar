@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Ejecuta el perfil con un logo proporcional al espacio disponible en Ghostty."""
+
+import fcntl
+import os
+from pathlib import Path
+import struct
+import sys
+import termios
+
+# Reservar 40 columnas para los datos, dos de separación y una fila para el prompt.
+# El perfil ocupa 23 filas con una GPU y una pantalla, incluida la paleta.
+def dimensiones():
+    if not sys.stdout.isatty():
+        return []
+    filas, columnas, px_ancho, px_alto = struct.unpack(
+        "4H", fcntl.ioctl(sys.stdout.fileno(), termios.TIOCGWINSZ, bytes(8))
+    )
+    if not filas or not columnas:
+        return []
+    # Algunos pseudoterminales solo informan filas y columnas. En ese caso
+    # usar la proporción de celda medida en Ghostty con la fuente de este perfil.
+    proporcion_celda = (px_ancho / columnas) / (px_alto / filas) if px_ancho and px_alto else 10 / 22
+    logo = Path(__file__).resolve().parent / "assets/activo.png"
+    with logo.open("rb") as archivo:
+        cabecera = archivo.read(24)
+    if len(cabecera) != 24 or not cabecera.startswith(b"\x89PNG\r\n\x1a\n"):
+        sys.exit(f"El archivo del logo debe ser un PNG válido: {logo}")
+    ancho, alto = struct.unpack(">II", cabecera[16:24])
+    columnas_por_fila = ancho / (alto * proporcion_celda)
+    limite_ancho = columnas - 42
+    limite_alto = min(23, filas - 1, int(limite_ancho / columnas_por_fila))
+    if limite_alto < 3:
+        return ["--logo-type", "none"]
+    ancho_logo = round(limite_alto * columnas_por_fila)
+    margen = (min(23, filas - 1) - limite_alto) // 2
+    return ["--logo-width", str(ancho_logo), "--logo-height", str(limite_alto),
+            "--logo-padding-top", str(margen)]
+
+os.execvp("fastfetch", ["fastfetch", *dimensiones(), *sys.argv[1:]])
