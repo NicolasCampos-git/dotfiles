@@ -1,0 +1,74 @@
+/* Deathscythe Hell */
+@define-color background  #101216;
+@define-color surface     #142331;
+@define-color surface_alt #23374D;
+@define-color border      #41454D;
+@define-color foreground  #D5EDF7;
+@define-color muted       #A4A5B5;
+@define-color accent      #B6DC62;
+@define-color highlight   #ECFFCD;
+@define-color warning     #DCC65C;
+@define-color critical    #BD6955;
+
+* {
+    font-family: FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+}
+
+window#waybar {
+    background-color: alpha(@background, 0.88);
+    border: 1px solid @border;
+    border-radius: 6px;
+    color: @foreground;
+}
+
+.modules-left { margin-left: 4px; }
+.modules-right { margin-right: 4px; }
+
+.module {
+    padding: 0 4px;
+}
+
+#workspaces button {
+    padding: 0 5px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: @muted;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button:hover {
+    background: @surface_alt;
+    color: @highlight;
+}
+
+#workspaces button.focused {
+    color: @accent;
+    box-shadow: inset 0 -2px @accent;
+}
+
+/* Set reading colors here. The temperature threshold lives in config.jsonc. */
+#cpu { color: @accent; }
+#memory, #network { color: @foreground; }
+#temperature { color: @warning; }
+#pulseaudio { color: @highlight; }
+
+#clock, #idle_inhibitor.activated { color: @highlight; }
+#pulseaudio.muted, #idle_inhibitor.deactivated { color: @muted; }
+#mode, #network.disconnected { color: @warning; }
+#temperature.critical, #custom-power { color: @critical; }
+
+#workspaces button.urgent {
+    background: @critical;
+    color: @background;
+}
+
+tooltip, menu {
+    background-color: @surface;
+    color: @foreground;
+    border: 1px solid @border;
+}
+
+menuitem:hover { background-color: @surface_alt; }
