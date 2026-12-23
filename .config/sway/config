@@ -21,7 +21,7 @@ set $menu wofi --show run
 ### Output configuration
 #
 # Use the same wallpaper on all displays.
-output * bg ~/wallpapers/deathscythe.png fill
+output * bg ~/wallpapers/gundam-deathscythe-luna-4k.png fill
 # Use the native resolution and place the internal display at the desktop origin.
 output eDP-1 resolution 1920x1080 position 0,0
 
@@ -232,7 +232,25 @@ client.unfocused        #41454D #101216 #A4A5B5 #41454D #41454D
 client.urgent           #BD6955 #BD6955 #101216 #DCC65C #BD6955
 
 bar {
-    swaybar_command waybar
+    position top
+    height 30
+    gaps 3 3 0 3
+    font pango:Roboto, FiraCode Nerd Font Mono, FontAwesome, sans-serif 10
+    workspace_buttons yes
+    binding_mode_indicator yes
+    tray_output *
+    status_command python3 ~/.config/sway/status.py
+
+    colors {
+        background         #101216E0
+        statusline         #D5EDF7
+        separator          #41454D
+        focused_workspace  #B6DC62 #23374D #B6DC62
+        active_workspace   #41454D #142331 #D5EDF7
+        inactive_workspace #10121600 #10121600 #A4A5B5
+        urgent_workspace   #BD6955 #BD6955 #101216
+        binding_mode       #DCC65C #142331 #DCC65C
+    }
 }
 
 #

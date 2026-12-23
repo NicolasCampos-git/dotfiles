@@ -1,7 +1,7 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Colores de ~/.config/waybar/style.css. Si cambiás el tema de Waybar,
-# copiá acá sus nuevos valores. Los módulos de lenguaje usan sus estilos propios.
+# Paleta Deathscythe Hell compartida con la barra de Sway.
+# Los módulos de lenguaje usan sus estilos propios.
 palette = "deathscythe"
 
 [palettes.deathscythe]
@@ -83,7 +83,7 @@ symbol = " "
 symbol = " "
 
 [directory]
-# La ruta usa el acento de Waybar y el candado usa el color de advertencia.
+# La ruta usa el acento y el candado usa el color de advertencia.
 style = "bold accent"
 read_only_style = "warning"
 read_only = " 󰌾"

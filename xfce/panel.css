@@ -1,0 +1,19 @@
+#panel-TOP.background, #panel-BOTTOM.background {
+ background-color: rgba(25,26,33,1); background-image: none; color: #fafafa; border: none;
+}
+#panel-BOTTOM.background { border-radius: 17px; }
+#panel-BOTTOM #docklike-plugin button { border-radius: 12px; padding: 2px; }
+#panel-BOTTOM #docklike-plugin .active_group { background-color: rgba(255,255,255,.14); }
+/* Tahoe: zoom de Docklike */
+#panel-BOTTOM #docklike-plugin button image {
+  -gtk-icon-transform: scale(1);
+  transition: -gtk-icon-transform 150ms ease-in-out;
+}
+#panel-BOTTOM #docklike-plugin button:hover image,
+#panel-BOTTOM #docklike-plugin button.hover_group image {
+  -gtk-icon-transform: scale(1.181818);
+}
+/* Fin del zoom de Docklike */
+/* Barra Tahoe inicio */
+#clock-CLOCK label { font-weight: bold; }
+/* Barra Tahoe fin */
